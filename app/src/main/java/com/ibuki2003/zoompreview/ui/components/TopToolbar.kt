@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.window.PopupProperties
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -19,9 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import dev.fuwa.zoompreview.model.PreviewMagnification
 import dev.fuwa.zoompreview.model.SENSOR_PRESETS
@@ -35,7 +34,6 @@ fun TopToolbar(
     onMagnificationSelected: (PreviewMagnification) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val focusManager = LocalFocusManager.current
     var sensorMenuExpanded by remember { mutableStateOf(false) }
     var magMenuExpanded by remember { mutableStateOf(false) }
 
@@ -51,10 +49,8 @@ fun TopToolbar(
         }
         DropdownMenu(
             expanded = sensorMenuExpanded,
-            onDismissRequest = {
-                sensorMenuExpanded = false
-                focusManager.clearFocus()
-            },
+            onDismissRequest = { sensorMenuExpanded = false },
+            properties = PopupProperties(focusable = false),
         ) {
             SENSOR_PRESETS.forEach { sensor ->
                 DropdownMenuItem(
@@ -62,7 +58,6 @@ fun TopToolbar(
                     onClick = {
                         onSensorSelected(sensor)
                         sensorMenuExpanded = false
-                        focusManager.clearFocus()
                     },
                     trailingIcon = if (sensor == selectedSensor) ({ Text("✓") }) else null,
                 )
@@ -74,10 +69,8 @@ fun TopToolbar(
         }
         DropdownMenu(
             expanded = magMenuExpanded,
-            onDismissRequest = {
-                magMenuExpanded = false
-                focusManager.clearFocus()
-            },
+            onDismissRequest = { magMenuExpanded = false },
+            properties = PopupProperties(focusable = false),
         ) {
             PreviewMagnification.entries.forEach { mag ->
                 DropdownMenuItem(
@@ -85,7 +78,6 @@ fun TopToolbar(
                     onClick = {
                         onMagnificationSelected(mag)
                         magMenuExpanded = false
-                        focusManager.clearFocus()
                     },
                     trailingIcon = if (mag == previewMagnification) ({ Text("✓") }) else null,
                 )

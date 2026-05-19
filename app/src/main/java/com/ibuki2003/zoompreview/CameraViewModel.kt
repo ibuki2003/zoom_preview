@@ -31,6 +31,8 @@ data class UiState(
     val simulationZoom: Float = 1f,
     val selectedSensor: SensorSize = SENSOR_PRESETS[4], // 1/1.28" default
     val previewMagnification: PreviewMagnification = PreviewMagnification.FovScale1x,
+    val cameraMinZoomRatio: Float = 1f,
+    val cameraMaxZoomRatio: Float = 1f,
 )
 
 /** Minimum simulation zoom for given sensor selection (overlay hits full frame at this value). */
@@ -74,6 +76,14 @@ class CameraViewModel : ViewModel() {
                     lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview
                 )
                 boundCamera = camera
+
+                // Observe zoom state to capture hardware min/max zoom ratios
+                camera.cameraInfo.zoomState.observeForever { zoomState ->
+                    _uiState.update { it.copy(
+                        cameraMinZoomRatio = zoomState.minZoomRatio,
+                        cameraMaxZoomRatio = zoomState.maxZoomRatio,
+                    ) }
+                }
 
                 val cam2Info = Camera2CameraInfo.from(camera.cameraInfo)
                 val focalLengths = cam2Info.getCameraCharacteristic(

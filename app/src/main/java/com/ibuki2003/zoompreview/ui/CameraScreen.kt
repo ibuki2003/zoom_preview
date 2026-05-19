@@ -12,6 +12,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -54,15 +55,23 @@ fun CameraScreen(viewModel: CameraViewModel = viewModel()) {
         viewModel.updateCameraZoom(cameraZoom)
     }
 
+    // App-side scale-up when cameraZoom exceeds hardware max (digital zoom supplement)
+    val hwClampedZoom = cameraZoom.coerceIn(uiState.cameraMinZoomRatio, uiState.cameraMaxZoomRatio)
+    val appPreviewScale = if (uiState.cameraMaxZoomRatio > 0f) cameraZoom / hwClampedZoom else 1f
+
     // Screen overlay: simFOV / (camera-at-cameraZoom visible FOV)
     // = overlayRatioW (camera@1x) * cameraZoom / visibleFracW
     val screenOverlayW = (overlayRatioW * cameraZoom / visibleFracW).coerceIn(0f, 1f)
     val screenOverlayH = (overlayRatioH * cameraZoom / visibleFracH).coerceIn(0f, 1f)
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // No graphicsLayer scale — the camera handles zoom physically
         CameraPreview(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = appPreviewScale
+                    scaleY = appPreviewScale
+                },
             onPreviewViewCreated = { previewView ->
                 viewModel.bindCamera(context, lifecycleOwner, previewView)
             },

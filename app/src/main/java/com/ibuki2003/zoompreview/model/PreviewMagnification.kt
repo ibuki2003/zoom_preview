@@ -16,7 +16,7 @@ enum class PreviewMagnification(val label: String) {
         RealZoom1x -> 1f
         RealZoom3x -> 3f
         // Zoom camera so the simulated FOV fills the screen width exactly
-        FovScale1x -> (visibleFracW / overlayRatioW.coerceAtLeast(0.01f)).coerceAtLeast(1f)
-        FovScale0_5x -> (0.5f * visibleFracW / overlayRatioW.coerceAtLeast(0.01f)).coerceAtLeast(1f)
+        FovScale1x -> visibleFracW / overlayRatioW.coerceAtLeast(0.01f)
+        FovScale0_5x -> 0.5f * visibleFracW / overlayRatioW.coerceAtLeast(0.01f)
     }
 }
